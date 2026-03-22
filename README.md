@@ -161,7 +161,3 @@ secure-storage-layer/
 ## Deployment ideas
 
 This API is ready to be deployed on Render, Railway, or AWS once environment variables are configured and `users.json` is treated as runtime state rather than sample data. For a public portfolio, add a live API link and two or three polished screenshots after recording the demo.
-
-## Resume-ready project line
-
-Built a secure storage backend implementing encryption, RBAC, brute-force protection, integrity verification, audit logging, FastAPI documentation, CI-backed testing, and Dockerized deployment.
