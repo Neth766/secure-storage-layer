@@ -1,0 +1,13 @@
+.git
+.gitignore
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+secure_storage/data/*
+!secure_storage/data/.gitkeep
+*.log
+*.bin
+screenshots/
+demo/

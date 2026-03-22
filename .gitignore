@@ -1,0 +1,16 @@
+__pycache__/
+*.py[cod]
+*.log
+*.bin
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+env/
+build/
+dist/
+.env
+.DS_Store
+secure_storage/data/*
+!secure_storage/data/.gitkeep

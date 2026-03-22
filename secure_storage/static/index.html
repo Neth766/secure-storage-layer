@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Secure Storage Layer</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+    <div class="page-shell">
+        <header class="hero">
+            <div class="hero-copy">
+                <p class="eyebrow">Security Showcase</p>
+                <h1>Secure Storage Layer</h1>
+                <p class="hero-text">
+                    A polished frontend for demonstrating encrypted storage, RBAC, brute-force protection,
+                    tamper detection, and structured audit logging.
+                </p>
+                <div class="hero-actions">
+                    <a class="button primary" href="/docs" target="_blank" rel="noreferrer">Open API Docs</a>
+                    <button class="button secondary" id="refreshDashboardButton" type="button">Refresh Dashboard</button>
+                </div>
+            </div>
+            <aside class="hero-panel">
+                <p class="panel-label">Session</p>
+                <div class="session-status">
+                    <span class="status-dot" id="statusDot"></span>
+                    <span id="sessionLabel">Not authenticated</span>
+                </div>
+                <p class="session-meta" id="roleLabel">Role: guest</p>
+                <button class="button ghost" id="clearSessionButton" type="button">Clear Session</button>
+            </aside>
+        </header>
+
+        <main class="dashboard-grid">
+            <section class="card">
+                <div class="card-header">
+                    <h2>Register</h2>
+                    <p>Create the first account as admin, then add users for RBAC demos.</p>
+                </div>
+                <form id="registerForm" class="stack">
+                    <label>
+                        <span>Username</span>
+                        <input name="username" type="text" placeholder="alice" required>
+                    </label>
+                    <label>
+                        <span>Password</span>
+                        <input name="password" type="password" placeholder="Sup3rSafe!123" required>
+                    </label>
+                    <button class="button primary" type="submit">Register User</button>
+                </form>
+            </section>
+
+            <section class="card">
+                <div class="card-header">
+                    <h2>Login</h2>
+                    <p>Issue a JWT and cache it locally in the browser for subsequent API calls.</p>
+                </div>
+                <form id="loginForm" class="stack">
+                    <label>
+                        <span>Username</span>
+                        <input name="username" type="text" placeholder="alice" required>
+                    </label>
+                    <label>
+                        <span>Password</span>
+                        <input name="password" type="password" placeholder="Sup3rSafe!123" required>
+                    </label>
+                    <button class="button primary" type="submit">Login</button>
+                </form>
+            </section>
+
+            <section class="card wide">
+                <div class="card-header">
+                    <h2>Store Secret</h2>
+                    <p>Encrypt plaintext, seal it with HMAC, and persist the result as a per-user `.bin` file.</p>
+                </div>
+                <form id="storeForm" class="stack">
+                    <label>
+                        <span>Storage Password</span>
+                        <input name="password" type="password" placeholder="Sup3rSafe!123" required>
+                    </label>
+                    <label>
+                        <span>Secret Data</span>
+                        <textarea name="data" rows="4" placeholder="db_password=not-plaintext-on-disk" required></textarea>
+                    </label>
+                    <button class="button primary" type="submit">Store Secret</button>
+                </form>
+            </section>
+
+            <section class="card">
+                <div class="card-header">
+                    <h2>Retrieve Secret</h2>
+                    <p>Verify HMAC first, then decrypt only when the storage password is valid.</p>
+                </div>
+                <form id="retrieveForm" class="stack">
+                    <label>
+                        <span>Storage Password</span>
+                        <input name="password" type="password" placeholder="Sup3rSafe!123" required>
+                    </label>
+                    <button class="button primary" type="submit">Retrieve Secret</button>
+                </form>
+                <pre id="retrievedSecret" class="code-block">No decrypted data yet.</pre>
+            </section>
+
+            <section class="card">
+                <div class="card-header">
+                    <h2>Encrypted File Preview</h2>
+                    <p>Show that the stored file is ciphertext, not plaintext.</p>
+                </div>
+                <button class="button secondary" id="metadataButton" type="button">Load File Metadata</button>
+                <pre id="metadataOutput" class="code-block">No file metadata loaded.</pre>
+            </section>
+
+            <section class="card">
+                <div class="card-header">
+                    <h2>Attack Simulation</h2>
+                    <p>Trigger repeated failed logins to demonstrate account lockout.</p>
+                </div>
+                <form id="lockoutForm" class="stack">
+                    <label>
+                        <span>Username</span>
+                        <input name="username" type="text" placeholder="alice" required>
+                    </label>
+                    <label>
+                        <span>Wrong Password</span>
+                        <input name="password" type="password" value="WrongPass!999" required>
+                    </label>
+                    <label>
+                        <span>Attempts</span>
+                        <input name="attempts" type="number" min="1" max="10" value="5" required>
+                    </label>
+                    <button class="button secondary" type="submit">Trigger Lockout</button>
+                </form>
+            </section>
+
+            <section class="card wide">
+                <div class="card-header">
+                    <h2>Admin Dashboard</h2>
+                    <p>Use an admin token to review user counts, active lockouts, and the latest audit events.</p>
+                </div>
+                <div class="metrics" id="metricsStrip">
+                    <div class="metric">
+                        <span>Total Users</span>
+                        <strong id="metricUsers">0</strong>
+                    </div>
+                    <div class="metric">
+                        <span>Encrypted Objects</span>
+                        <strong id="metricObjects">0</strong>
+                    </div>
+                    <div class="metric">
+                        <span>Active Lockouts</span>
+                        <strong id="metricLockouts">0</strong>
+                    </div>
+                </div>
+                <pre id="dashboardOutput" class="code-block">Admin dashboard not loaded.</pre>
+            </section>
+
+            <section class="card wide">
+                <div class="card-header">
+                    <h2>Activity Console</h2>
+                    <p>Each interaction is summarized here for quick demo narration.</p>
+                </div>
+                <div id="activityConsole" class="console"></div>
+            </section>
+        </main>
+    </div>
+
+    <script src="/static/app.js"></script>
+</body>
+</html>
